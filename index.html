@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Sumeri: Viaggio nel Tempo - Prof.ssa Maria Grazia Bianco</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fdfaf6;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 60px; /* Spazio per la nav mobile */
+        }
+        .container-custom {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- NAVIGAZIONE --- */
+        .nav-header {
+            background-color: white;
+            border-bottom: 2px solid #f39c12;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-menu {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+        }
+        .nav-btn {
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+        .nav-btn.active {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-check {
+            background-color: #e67e22;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .btn-check:hover {
+            background-color: #d35400;
+            transform: translateY(-2px);
+        }
+        
+        /* --- MEMORY PAROLA-IMMAGINE --- */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .memory-card {
+            aspect-ratio: 1/1;
+            background-color: #3498db;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.4s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+            background-color: #fff;
+            border: 2px solid #3498db;
+        }
+        .memory-card .front, .memory-card .back {
+            backface-visibility: hidden;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .memory-card .front {
+            transform: rotateY(180deg);
+            background: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: #2c3e50;
+            padding: 5px;
+            flex-direction: column;
+        }
+        .memory-card .back {
+            background-color: #3498db;
+            color: white;
+            font-size: 1.5rem;
+        }
+        .memory-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .matched { opacity: 0.5; cursor: default; }
+
+        /* --- QUIZ --- */
+        .option-label {
+            display: block;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        
+        .signature {
+            font-size: 0.85rem;
+            color: #999;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 600px) {
+            .memory-grid { grid-template-columns: repeat(3, 1fr); }
+            .nav-btn { font-size: 0.75rem; padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGAZIONE -->
+    <nav class="nav-header">
+        <div class="container-custom nav-menu">
+            <button onclick="showPage('home')" id="btn-home" class="nav-btn active">🏠 HOME</button>
+            <button onclick="showPage('memory')" id="btn-memory" class="nav-btn">🎮 GIOCO</button>
+            <button onclick="showPage('open')" id="btn-open" class="nav-btn">🟦 DOMANDE</button>
+            <button onclick="showPage('quiz')" id="btn-quiz" class="nav-btn">🟩 QUIZ ABC</button>
+        </div>
+    </nav>
+
+    <!-- HEADER PERSISTENTE -->
+    <header class="container-custom text-center py-6">
+        <h1 class="text-3xl font-bold text-orange-600 mb-2">🌟 I Sumeri: Viaggio nel Tempo</h1>
+        <div class="signature">SITE CREATED BY PROF. MARIA GRAZIA BIANCO</div>
+    </header>
+
+    <main class="container-custom">
+
+        <!-- PAGINA 1: HOME & TEORIA -->
+        <div id="page-home" class="page-content">
+            <section class="section-card">
+                <h2 class="text-2xl font-bold text-blue-600 mb-6 border-b-2 border-blue-100 pb-2">📖 Ripasso Teorico</h2>
+                <div class="space-y-6 text-lg">
+                    <div class="flex gap-4 items-start">
+                        <span class="text-3xl">🌍</span>
+                        <div><strong>Dove vivevano:</strong> In Mesopotamia ("terra tra due fiumi"), tra il Tigri e l'Eufrate. L'acqua era fondamentale.</div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <span class="text-3xl">🏗️</span>
+                        <div><strong>Le città e lo Ziggurat:</strong> Città organizzate con templi altissimi chiamati Ziggurat per onorare gli dei.</div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <span class="text-3xl">✍️</span>
+                        <div><strong>Invenzioni:</strong> La scrittura cuneiforme su tavolette d'argilla e la ruota per i trasporti.</div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <span class="text-3xl">🌾</span>
+                        <div><strong>Cibo:</strong> Abili contadini di grano e orzo, costruttori di canali per l'irrigazione.</div>
+                    </div>
+                </div>
+                <button onclick="showPage('memory')" class="mt-8 btn-check w-full">Inizia a giocare! ➡️</button>
+            </section>
+        </div>
+
+        <!-- PAGINA 2: MEMORY -->
+        <div id="page-memory" class="page-content hidden">
+            <section class="section-card">
+                <h2 class="text-2xl font-bold text-purple-600 mb-4">🎮 Gioco delle Associazioni</h2>
+                <p class="text-gray-600 mb-4 italic text-sm">Abbina la <strong>parola</strong> alla sua <strong>immagine</strong> storica!</p>
+                <div class="memory-grid" id="memoryGrid"></div>
+                <div class="mt-6 text-center">
+                    <button onclick="initMemory()" class="text-blue-500 underline font-bold">🔄 Ricomincia il gioco</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGINA 3: DOMANDE APERTE -->
+        <div id="page-open" class="page-content hidden">
+            <section class="section-card">
+                <h2 class="text-2xl font-bold text-orange-600 mb-6">🟦 Riflettiamo Insieme</h2>
+                <div class="space-y-6">
+                    <!-- Q1 -->
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <p class="font-bold mb-2">1. Dove vivevano i Sumeri e perché quel luogo era importante?</p>
+                        <button onclick="toggleSolution('sol1')" class="text-xs text-orange-700 font-bold uppercase underline">Vedi Soluzione</button>
+                        <div id="sol1" class="hidden mt-2 p-3 bg-white border border-orange-200 rounded italic text-gray-700">Tra Tigri ed Eufrate perché l’acqua aiutava la vita e l’agricoltura.</div>
+                    </div>
+                    <!-- Q2 -->
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <p class="font-bold mb-2">2. Perché i fiumi Tigri ed Eufrate erano fondamentali?</p>
+                        <button onclick="toggleSolution('sol2')" class="text-xs text-orange-700 font-bold uppercase underline">Vedi Soluzione</button>
+                        <div id="sol2" class="hidden mt-2 p-3 bg-white border border-orange-200 rounded italic text-gray-700">Perché davano acqua per bere e coltivare.</div>
+                    </div>
+                    <!-- Q3 -->
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <p class="font-bold mb-2">3. Che cos’è uno ziggurat e a cosa serviva?</p>
+                        <button onclick="toggleSolution('sol3')" class="text-xs text-orange-700 font-bold uppercase underline">Vedi Soluzione</button>
+                        <div id="sol3" class="hidden mt-2 p-3 bg-white border border-orange-200 rounded italic text-gray-700">Tempio alto dedicato agli dei.</div>
+                    </div>
+                    <!-- Q4 -->
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <p class="font-bold mb-2">4. Quali sono due invenzioni importanti e perché erano utili?</p>
+                        <button onclick="toggleSolution('sol4')" class="text-xs text-orange-700 font-bold uppercase underline">Vedi Soluzione</button>
+                        <div id="sol4" class="hidden mt-2 p-3 bg-white border border-orange-200 rounded italic text-gray-700">Scrittura e ruota, per comunicare e trasportare oggetti.</div>
+                    </div>
+                    <!-- Q5 -->
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <p class="font-bold mb-2">5. Perché i Sumeri sono ancora importanti oggi?</p>
+                        <button onclick="toggleSolution('sol5')" class="text-xs text-orange-700 font-bold uppercase underline">Vedi Soluzione</button>
+                        <div id="sol5" class="hidden mt-2 p-3 bg-white border border-orange-200 rounded italic text-gray-700">Perché molte invenzioni usate oggi vengono da loro.</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGINA 4: QUIZ ABC -->
+        <div id="page-quiz" class="page-content hidden">
+            <section class="section-card">
+                <h2 class="text-2xl font-bold text-green-600 mb-6">🟩 Quiz ABC (25 Domande)</h2>
+                <div id="quizContainer" class="space-y-8">
+                    <!-- Generato via JS -->
+                </div>
+                <div class="mt-10">
+                    <button onclick="checkAllQuiz()" class="btn-check w-full shadow-lg">CONTROLLA LE RISPOSTE ✅</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- RESOURCES PERSISTENTE -->
+        <section class="mt-10 text-center italic text-gray-400 text-sm">
+            <p>"teaching and studying resources"</p>
+        </section>
+
+    </main>
+
+    <footer class="container-custom py-10 border-t border-gray-200 text-center">
+        <div class="signature mb-2 text-blue-600">SITE CREATED BY PROF. MARIA GRAZIA BIANCO</div>
+        <p class="text-gray-400 font-bold">2026</p>
+    </footer>
+
+    <script>
+        // DATI QUIZ
+        const quizData = [
+            { id: 6, q: "I Sumeri vivevano:", a: "in Egitto", b: "tra due fiumi", c: "sulle montagne", correct: "b" },
+            { id: 7, q: "Il nome della regione dei Sumeri era:", a: "Mesopotamia", b: "Palestina", c: "Anatolia", correct: "a" },
+            { id: 8, q: "I due fiumi principali erano:", a: "Nilo e Giordano", b: "Tigri ed Eufrate", c: "Po e Tevere", correct: "b" },
+            { id: 9, q: "Le case dei Sumeri erano fatte di:", a: "pietra", b: "legno", c: "fango", correct: "c" },
+            { id: 10, q: "I Sumeri vivevano soprattutto:", a: "in villaggi isolati", b: "in città organizzate", c: "in tende", correct: "b" },
+            { id: 11, q: "Quale attività era molto importante?", a: "la pesca in mare", b: "l’agricoltura", c: "la caccia", correct: "b" },
+            { id: 12, q: "Che cosa coltivavano principalmente?", a: "riso", b: "mais", c: "grano", correct: "c" },
+            { id: 13, q: "Per portare l’acqua ai campi costruivano:", a: "ponti", b: "canali", c: "dighe moderne", correct: "b" },
+            { id: 14, q: "Quale invenzione serviva per scrivere?", a: "la ruota", b: "la scrittura", c: "il carro", correct: "b" },
+            { id: 15, q: "Su cosa scrivevano i Sumeri?", a: "carta", b: "pietra", c: "tavolette di argilla", correct: "c" },
+            { id: 16, q: "La scrittura sumera era:", a: "alfabetica", b: "fatta con segni a cuneo", c: "fatta con numeri", correct: "b" },
+            { id: 17, q: "La ruota serviva per:", a: "decorare", b: "trasportare oggetti", c: "scrivere", correct: "b" },
+            { id: 18, q: "I templi sumeri si chiamavano:", a: "piramidi", b: "ziggurat", c: "palazzi", correct: "b" },
+            { id: 19, q: "Lo ziggurat era:", a: "una casa", b: "un mercato", c: "un tempio", correct: "c" },
+            { id: 20, q: "I Sumeri credevano:", a: "in un solo dio", b: "negli dei della natura", c: "solo negli uomini", correct: "b" },
+            { id: 21, q: "Chi scriveva sulle tavolette?", a: "i soldati", b: "gli scribi", c: "i contadini", correct: "b" },
+            { id: 22, q: "Gli scribi erano:", a: "persone istruite", b: "bambini", c: "guerrieri", correct: "a" },
+            { id: 23, q: "Le città sumere avevano:", a: "strade e mura", b: "solo campi", c: "solo tende", correct: "a" },
+            { id: 24, q: "L’acqua dei fiumi serviva per:", a: "bere e coltivare", b: "armi", c: "fare vestiti", correct: "a" },
+            { id: 25, q: "I Sumeri sono considerati:", a: "uno dei popoli più recenti", b: "uno dei popoli più antichi", c: "moderni", correct: "b" },
+            { id: 26, q: "Senza i Sumeri non avremmo:", a: "la TV", b: "la scrittura", c: "il telefono", correct: "b" },
+            { id: 27, q: "Le città sumeriche erano:", a: "disordinate", b: "organizzate", c: "temporanee", correct: "b" },
+            { id: 28, q: "Il grano serviva per fare:", a: "vestiti", b: "pane", c: "strumenti", correct: "b" },
+            { id: 29, q: "I Sumeri lavoravano spesso:", a: "da soli", b: "in gruppo", c: "di notte", correct: "b" },
+            { id: 30, q: "Studiare i Sumeri serve per:", a: "conoscere il passato", b: "imparare lingue", c: "usare PC", correct: "a" }
+        ];
+
+        // GESTIONE PAGINE
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.getElementById('btn-' + pageId).classList.add('active');
+            window.scrollTo(0, 0);
+
+            if (pageId === 'memory') initMemory();
+        }
+
+        function toggleSolution(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        // GENERAZIONE QUIZ
+        const quizContainer = document.getElementById('quizContainer');
+        quizData.forEach(item => {
+            const div = document.createElement('div');
+            div.className = "quiz-item border-b pb-4";
+            div.innerHTML = `
+                <p class="font-bold mb-3">${item.id}. ${item.q}</p>
+                <div class="options-group" data-correct="${item.correct}">
+                    <label class="option-label"><input type="radio" name="q${item.id}" value="a"> A. ${item.a}</label>
+                    <label class="option-label"><input type="radio" name="q${item.id}" value="b"> B. ${item.b}</label>
+                    <label class="option-label"><input type="radio" name="q${item.id}" value="c"> C. ${item.c}</label>
+                </div>
+            `;
+            quizContainer.appendChild(div);
+        });
+
+        function checkAllQuiz() {
+            const groups = document.querySelectorAll('.options-group');
+            groups.forEach(group => {
+                const correctVal = group.dataset.correct;
+                const labels = group.querySelectorAll('.option-label');
+                const selected = group.querySelector('input:checked');
+                labels.forEach(label => {
+                    label.classList.remove('correct', 'wrong');
+                    const radio = label.querySelector('input');
+                    if(radio.value === correctVal) label.classList.add('correct');
+                    if(selected && selected.value !== correctVal && radio.value === selected.value) {
+                        label.classList.add('wrong');
+                    }
+                });
+            });
+            alert("Controllo completato! Scorri per vedere i risultati.");
+        }
+
+        // MEMORY PAROLA-IMMAGINE (LINK STABILI)
+        const memoryPairs = [
+            { id: 1, text: "ZIGGURAT", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Ziggurat_of_Ur_2016.jpg/400px-Ziggurat_of_Ur_2016.jpg", emoji: "🏛️" },
+            { id: 2, text: "SCRITTURA", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Cuneiform_tablet_-_Ammisaduqa_8.jpg/400px-Cuneiform_tablet_-_Ammisaduqa_8.jpg", emoji: "✍️" },
+            { id: 3, text: "RUOTA", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Sumero_Wheel.jpg/400px-Sumero_Wheel.jpg", emoji: "🎡" },
+            { id: 4, text: "MESOPOTAMIA", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Ancient_Mesopotamia.png/400px-Ancient_Mesopotamia.png", emoji: "🌍" },
+            { id: 5, text: "GRANO", img: "https://images.pexels.com/photos/533357/pexels-photo-533357.jpeg?auto=compress&cs=tinysrgb&w=200", emoji: "🌾" },
+            { id: 6, text: "ARGILLA", img: "https://images.pexels.com/photos/4033010/pexels-photo-4033010.jpeg?auto=compress&cs=tinysrgb&w=200", emoji: "🏺" }
+        ];
+
+        let flippedCards = [];
+        let lockBoard = false;
+
+        function initMemory() {
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+            flippedCards = [];
+            lockBoard = false;
+            
+            let cardsData = [];
+            memoryPairs.forEach(pair => {
+                cardsData.push({ pairId: pair.id, type: 'text', content: pair.text });
+                cardsData.push({ pairId: pair.id, type: 'img', content: pair.img, alt: pair.text, emoji: pair.emoji });
+            });
+
+            const shuffled = cardsData.sort(() => 0.5 - Math.random());
+            
+            shuffled.forEach(data => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.pairId = data.pairId;
+                
+                const front = document.createElement('div');
+                front.className = 'front';
+                
+                if(data.type === 'text') {
+                    front.innerHTML = `<span>${data.content}</span>`;
+                } else {
+                    const img = new Image();
+                    img.src = data.content;
+                    img.onerror = function() {
+                        this.style.display = 'none';
+                        front.innerHTML = `<div class='text-2xl'>${data.emoji}</div>`;
+                    };
+                    front.appendChild(img);
+                }
+                
+                const back = document.createElement('div');
+                back.className = 'back';
+                back.innerText = '?';
+                
+                card.appendChild(front);
+                card.appendChild(back);
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (lockBoard || card === flippedCards[0] || card.classList.contains('matched')) return;
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            if (flippedCards.length === 2) {
+                lockBoard = true;
+                if (flippedCards[0].dataset.pairId === flippedCards[1].dataset.pairId) {
+                    flippedCards.forEach(c => c.classList.add('matched'));
+                    flippedCards = [];
+                    lockBoard = false;
+                } else {
+                    setTimeout(() => {
+                        flippedCards.forEach(c => c.classList.remove('flipped'));
+                        flippedCards = [];
+                        lockBoard = false;
+                    }, 1000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
